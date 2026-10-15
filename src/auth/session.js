@@ -20,10 +20,18 @@ export function getUsername() {
   return localStorage.getItem(USERNAME_KEY)
 }
 
+export function getPassword() {
+  return localStorage.getItem(PASSWORD_KEY)
+}
+
 export function getRole() {
   return localStorage.getItem(ROLE_KEY)
 }
 
 export function isAuthenticated() {
   return Boolean(getUsername())
+}
+
+export function isAdmin() {
+  return getRole() === 'ROLE_ADMIN'
 }

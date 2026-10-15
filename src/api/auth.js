@@ -1,17 +1,22 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+import { api, apiError } from '@/api/http'
 
 export async function login(username, password) {
-  const response = await fetch(`${API_URL}/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ username, password }),
-  })
-
-  if (!response.ok) {
+  try {
+    const { data } = await api.post('/login', { username, password })
+    return data
+  } catch (error) {
+    if (!error.response) {
+      throw new TypeError('Falha ao conectar com o servidor')
+    }
     throw new Error('Usuário ou senha inválidos')
   }
+}
 
-  return response.json()
+export async function register({ name, email, password }) {
+  try {
+    const { data } = await api.post('/users', { name, email, password })
+    return data
+  } catch (error) {
+    apiError(error, 'Não foi possível cadastrar')
+  }
 }
