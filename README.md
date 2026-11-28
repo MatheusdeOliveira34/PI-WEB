@@ -1,16 +1,25 @@
-# React + Vite
+# Front-TCC
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Tela da Agenda de Bancas de TCC. React 19 + Vite + Chakra UI 3. As chamadas à API usam Axios.
 
-Currently, two official plugins are available:
+## Rodar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Abre em `http://localhost:5173`. A porta é fixa porque o CORS do backend só libera essa origem.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+O endereço da API vem de `VITE_API_URL` no `.env` (padrão `http://localhost:8080`).
 
-## Expanding the Oxlint configuration
+## Pastas
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Pasta | O que tem |
+|---|---|
+| `src/api` | Uma função por rota da API |
+| `src/auth` | Sessão no `localStorage` (e-mail, papel e senha para o HTTP Basic) |
+| `src/pages` | Uma tela por rota |
+| `src/components` | Peças das telas; `ui/` tem as peças comuns (cabeçalho, selo de status, ícones) |
+| `src/constants/status.js` | Rótulos e cores de todos os status |
+| `src/utils` | Datas e regras do formulário de banca |
