@@ -35,3 +35,7 @@ export function isAuthenticated() {
 export function isAdmin() {
   return getRole() === 'ROLE_ADMIN'
 }
+
+export function homePath() {
+  return isAdmin() ? '/bancas' : '/agendamentos'
+}
