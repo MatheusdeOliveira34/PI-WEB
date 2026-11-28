@@ -8,7 +8,7 @@ export async function login(username, password) {
     if (!error.response) {
       throw new TypeError('Falha ao conectar com o servidor')
     }
-    throw new Error('Usuário ou senha inválidos')
+    throw new Error('E-mail ou senha inválidos')
   }
 }
 

@@ -25,5 +25,5 @@ export function apiError(error, fallback) {
   }
 
   const data = error.response.data
-  throw new Error(data?.detail || data?.message || fallback)
+  throw new Error(data?.message || fallback)
 }
