@@ -1,118 +1,116 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import {
-  Box,
-  Button,
-  Field,
-  Heading,
-  Input,
-  Stack,
-  Text,
-} from '@chakra-ui/react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Alert, Button, Field, Input } from '@chakra-ui/react'
 import { register } from '@/api/auth'
-import { isAuthenticated } from '@/auth/session'
+import { homePath, isAuthenticated } from '@/auth/session'
+import { AuthCard, PasswordInput } from '@/components/AuthCard'
 
 export function RegisterPage() {
   const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [touched, setTouched] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   if (isAuthenticated()) {
-    return <Navigate to="/calendario" replace />
+    return <Navigate to={homePath()} replace />
+  }
+
+  function change(patch) {
+    setForm((current) => ({ ...current, ...patch }))
+  }
+
+  const errors = {
+    name: touched && !form.name.trim() ? 'Informe seu nome' : '',
+    email: touched && !form.email.trim() ? 'Informe o e-mail' : '',
+    password: touched && !form.password ? 'Informe uma senha' : '',
   }
 
   async function handleSubmit(event) {
     event.preventDefault()
+    setTouched(true)
     setError('')
-    setLoading(true)
+    if (!form.name.trim() || !form.email.trim() || !form.password) return
 
+    setLoading(true)
     try {
-      await register({ name, email, password })
+      await register({ name: form.name.trim(), email: form.email.trim(), password: form.password })
       navigate('/login', {
         replace: true,
-        state: { message: 'Cadastro realizado. Entre com seu e-mail e senha.' },
+        state: { message: 'Conta criada. Agora é só entrar.', email: form.email.trim() },
       })
     } catch (err) {
-      if (err instanceof TypeError) {
-        setError('Falha ao conectar com o servidor')
-      } else {
-        setError(err.message || 'Não foi possível cadastrar')
-      }
+      setError(err.message || 'Não foi possível criar a conta')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Box minH="100svh" display="grid" placeItems="center" px="6">
-      <Box as="form" w="100%" maxW="360px" onSubmit={handleSubmit}>
-        <Stack gap="4">
-          <Heading size="2xl">Cadastro</Heading>
+    <AuthCard
+      title="Criar conta"
+      description="O cadastro é para professores. Depois de entrar, você responde aos convites de banca."
+      onSubmit={handleSubmit}
+      footer={
+        <>
+          Já tem conta?{' '}
+          <Link to="/login" style={{ color: 'var(--chakra-colors-blue-600)', fontWeight: 500 }}>
+            Entrar
+          </Link>
+        </>
+      }
+    >
+      {error ? (
+        <Alert.Root status="error" borderRadius="lg">
+          <Alert.Indicator />
+          <Alert.Title>{error}</Alert.Title>
+        </Alert.Root>
+      ) : null}
 
-          <Field.Root required>
-            <Field.Label>Nome</Field.Label>
-            <Input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Seu nome"
-              autoComplete="name"
-            />
-          </Field.Root>
+      <Field.Root required invalid={Boolean(errors.name)}>
+        <Field.Label>
+          Nome <Field.RequiredIndicator />
+        </Field.Label>
+        <Input
+          value={form.name}
+          onChange={(event) => change({ name: event.target.value })}
+          placeholder="Como aparece para os colegas"
+          autoComplete="name"
+          autoFocus
+        />
+        <Field.ErrorText>{errors.name}</Field.ErrorText>
+      </Field.Root>
 
-          <Field.Root required>
-            <Field.Label>E-mail</Field.Label>
-            <Input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="voce@email.com"
-              autoComplete="email"
-            />
-          </Field.Root>
+      <Field.Root required invalid={Boolean(errors.email)}>
+        <Field.Label>
+          E-mail <Field.RequiredIndicator />
+        </Field.Label>
+        <Input
+          type="email"
+          value={form.email}
+          onChange={(event) => change({ email: event.target.value })}
+          placeholder="voce@email.com"
+          autoComplete="email"
+        />
+        <Field.HelperText>Você vai usar este e-mail para entrar.</Field.HelperText>
+        <Field.ErrorText>{errors.email}</Field.ErrorText>
+      </Field.Root>
 
-          <Field.Root required>
-            <Field.Label>Senha</Field.Label>
-            <Input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="••••••••"
-              autoComplete="new-password"
-            />
-          </Field.Root>
+      <Field.Root required invalid={Boolean(errors.password)}>
+        <Field.Label>
+          Senha <Field.RequiredIndicator />
+        </Field.Label>
+        <PasswordInput
+          value={form.password}
+          onChange={(event) => change({ password: event.target.value })}
+          autoComplete="new-password"
+        />
+        <Field.ErrorText>{errors.password}</Field.ErrorText>
+      </Field.Root>
 
-          {error ? (
-            <Text color="red.500" fontSize="sm">
-              {error}
-            </Text>
-          ) : null}
-
-          <Button
-            type="submit"
-            colorPalette="blue"
-            size="lg"
-            mt="2"
-            loading={loading}
-          >
-            Cadastrar
-          </Button>
-
-          <Text fontSize="sm" textAlign="center">
-            Já tem conta?{' '}
-            <Text
-              as="span"
-              color="blue.500"
-              cursor="pointer"
-              onClick={() => navigate('/login')}
-            >
-              Entrar
-            </Text>
-          </Text>
-        </Stack>
-      </Box>
-    </Box>
+      <Button type="submit" colorPalette="blue" size="lg" w="100%" loading={loading} loadingText="Criando conta">
+        Criar conta
+      </Button>
+    </AuthCard>
   )
 }
