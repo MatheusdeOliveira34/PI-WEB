@@ -9,9 +9,10 @@ export async function listPublicAppointments() {
   }
 }
 
-export async function listAppointments() {
+// params (só ADMIN): { from, to, professorIds (texto "4,7"), onlyConfirmed }
+export async function listAppointments(params) {
   try {
-    const { data } = await api.get('/appointments')
+    const { data } = await api.get('/appointments', { params })
     return data
   } catch (error) {
     apiError(error, 'Não foi possível carregar os agendamentos')
